@@ -19,11 +19,11 @@
 
 package net.okocraft.discordchatbridge.platform.bukkit;
 
-import net.okocraft.discordchatbridge.config.ConfigLoader;
 import net.okocraft.discordchatbridge.DiscordBot;
 import net.okocraft.discordchatbridge.DiscordChatBridgePlugin;
 import net.okocraft.discordchatbridge.chat.ChatSystem;
 import net.okocraft.discordchatbridge.command.ReloadCommand;
+import net.okocraft.discordchatbridge.config.ConfigLoader;
 import net.okocraft.discordchatbridge.listener.luckperms.FirstJoinListener;
 import net.okocraft.discordchatbridge.logger.JavaLogger;
 import net.okocraft.discordchatbridge.logger.LoggerWrapper;

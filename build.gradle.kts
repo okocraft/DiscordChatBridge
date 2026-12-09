@@ -1,34 +1,34 @@
 import xyz.jpenilla.runpaper.task.RunServer
+import xyz.jpenilla.runvelocity.task.RunVelocity
 
 plugins {
-    alias(libs.plugins.jcommon)
-    alias(libs.plugins.bundler)
-    alias(libs.plugins.run.server)
-    alias(libs.plugins.run.velocity)
+    alias(libs.plugins.paperPlugin)
 }
 
-description = "A Paper/Velocity plugin that connects Vanilla chat or LunaChat and Discord"
+paperPlugin {
+    paper(libs.platform.paper)
+    jarName = "DiscordChatBridge-${project.version}"
+}
 
-jcommon {
-    javaVersion = JavaVersion.VERSION_25
-    setupPaperRepository()
-    setupJUnit(libs.junit.bom)
-    setupMockito(libs.mockito)
+tests {
+    junit(libs.junit.bom)
+    mockito(libs.mockito)
+}
 
-    jarTask {
-        manifest {
-            attributes(
-                "Implementation-Title" to project.name,
-                "Implementation-Version" to project.version,
-                "Specification-Title" to project.name,
-                "Specification-Version" to project.version,
-                "Automatic-Module-Name" to project.group
-            )
-        }
+tasks.jar {
+    // The shadow jar (the plugin jar) inherits this manifest.
+    manifest {
+        attributes(
+            "Implementation-Title" to project.name,
+            "Specification-Title" to project.name,
+            "Specification-Version" to project.version,
+            "Automatic-Module-Name" to project.group
+        )
     }
 }
 
 repositories {
+    mavenCentral()
     maven("https://raw.githubusercontent.com/ucchyocean/mvn-repo/master") {
         content { includeModule("com.github.ucchyocean", "LunaChat") }
     }
@@ -38,7 +38,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly(libs.platform.paper)
+    // The jar also is a Velocity plugin (velocity-plugin.json).
     compileOnly(libs.platform.velocity)
     compileOnly(libs.luckperms)
     compileOnly(libs.lunachat) {
@@ -70,27 +70,16 @@ dependencies {
     velocityPlugins(libs.okochat.legacy)
 }
 
-val pluginProperties = mapOf(
-    "version" to project.version.toString(),
-    "description" to project.description,
-    "url" to "https://github.com/okocraft/DiscordChatBridge"
-)
-
-bundler {
+tasks {
+    // plugin.yml is filled in by paper-plugin; the Velocity descriptor needs the same.
     processResources {
-        inputs.properties(pluginProperties)
-        filesMatching(listOf("plugin.yml", "velocity-plugin.json")) {
-            expand("project" to pluginProperties)
+        val projectVersion = project.version.toString()
+        inputs.property("velocityProjectVersion", projectVersion)
+        filesMatching("velocity-plugin.json") {
+            expand("projectVersion" to projectVersion)
         }
     }
-}
-
-tasks {
-    jar {
-        archiveClassifier = "plain"
-    }
     shadowJar {
-        archiveClassifier = ""
         minimize()
         exclude("META-INF/*", "module-info.class")
         relocate("com.google.crypto", "net.okocraft.discordchatbridge.lib.crypto")
@@ -112,10 +101,11 @@ tasks {
 
     runServer {
         runDirectory = layout.projectDirectory.dir("run/paper")
-        minecraftVersion(libs.versions.paper.get().substringBefore(".build"))
         systemProperty("com.mojang.eula.agree", "true")
     }
-    runVelocity {
+    // The same jar is the Velocity plugin too: the task comes with the run-paper of paper-plugin (the same artifact).
+    register<RunVelocity>("runVelocity") {
+        group = "run paper"
         runDirectory = layout.projectDirectory.dir("run/velocity")
         velocityVersion(libs.versions.velocity.get())
         pluginJars(velocityPlugins)
