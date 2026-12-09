@@ -1,9 +1,9 @@
 name: DiscordChatBridge
 main: net.okocraft.discordchatbridge.platform.bukkit.DiscordChatBridgeBukkit
-version: ${project.version}
+version: ${projectVersion}
 api-version: "1.16"
-description: ${project.description}
-url: ${project.url}
+description: A Paper/Velocity plugin that connects Vanilla chat or LunaChat and Discord
+url: https://github.com/okocraft/DiscordChatBridge
 author: Siroshun09
 softdepend: [LunaChat, LuckPerms]
 commands:

@@ -1,8 +1,8 @@
 {
   "id": "discordchatbridge",
   "name": "DiscordChatBridge",
-  "version": "${project.version}",
-  "description": "${project.description}",
+  "version": "${projectVersion}",
+  "description": "A Paper/Velocity plugin that connects Vanilla chat or LunaChat and Discord",
   "authors": [
     "Siroshun09"
   ],
