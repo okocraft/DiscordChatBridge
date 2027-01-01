@@ -51,6 +51,8 @@ class DiscordChatBridgeBukkitTest {
         doReturn(server).when(plugin).getServer();
         doReturn(logger).when(plugin).getLogger();
         doReturn(dataDirectory.toFile()).when(plugin).getDataFolder();
+        // Registering the command needs a running Paper server.
+        doNothing().when(plugin).registerCommand();
     }
 
     @Test

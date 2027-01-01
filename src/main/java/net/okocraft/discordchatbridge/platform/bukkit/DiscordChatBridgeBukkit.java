@@ -19,6 +19,8 @@
 
 package net.okocraft.discordchatbridge.platform.bukkit;
 
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.okocraft.discordchatbridge.DiscordBot;
 import net.okocraft.discordchatbridge.DiscordChatBridgePlugin;
 import net.okocraft.discordchatbridge.chat.ChatSystem;
@@ -30,8 +32,6 @@ import net.okocraft.discordchatbridge.logger.LoggerWrapper;
 import net.okocraft.discordchatbridge.platform.PlatformInfo;
 import net.okocraft.discordchatbridge.util.ColorSerializer;
 import net.okocraft.discordchatbridge.util.FirstJoinPlayerHolder;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -66,18 +66,24 @@ public class DiscordChatBridgeBukkit extends JavaPlugin implements DiscordChatBr
             this.chatSystem = new PaperChatSystem();
         }
 
+        this.registerCommand();
         this.enable();
+    }
+
+    void registerCommand() {
+        this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> event.registrar().register(
+                "dcbreload",
+                "Reload config.yml amd format.yml",
+                (BasicCommand) (source, args) -> {
+                    var sender = source.getSender();
+                    this.reloadCommand.processCommand(sender::hasPermission, sender::sendMessage);
+                }
+        ));
     }
 
     @Override
     public void onDisable() {
         this.disable();
-    }
-
-    @Override
-    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        this.reloadCommand.processCommand(sender::hasPermission, sender::sendMessage);
-        return true;
     }
 
     @Override
