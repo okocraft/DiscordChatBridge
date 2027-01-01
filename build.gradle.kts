@@ -7,6 +7,7 @@ plugins {
 
 paperPlugin {
     paper(libs.platform.paper)
+    paperDescriptor()
     jarName = "DiscordChatBridge-${project.version}"
 }
 
